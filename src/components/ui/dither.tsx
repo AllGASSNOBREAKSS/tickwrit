@@ -513,6 +513,15 @@ export type DitherProps = Omit<ComponentProps<"div">, "children" | "color"> &
   }
 
 type Rgba = [number, number, number, number]
+type Vec2 = [number, number]
+const UNIFORM_NAMES = [
+  "uAspect", "uColours", "uCount", "uDot", "uGain", "uIntensity", "uMatrix", "uMediaSize",
+  "uPal", "uPointer", "uPointerOn", "uSize", "uStops", "uTime", "uView",
+] as const
+type UniformName = (typeof UNIFORM_NAMES)[number]
+type UniformMap = Record<UniformName, WebGLUniformLocation | null>
+const emptyUniforms = (): UniformMap =>
+  Object.fromEntries(UNIFORM_NAMES.map((n) => [n, null])) as UniformMap
 
 type Media = HTMLImageElement | HTMLVideoElement
 
@@ -809,7 +818,8 @@ type Entry = {
   uniforms: readonly string[]
   /** Sampler uniform name to texture unit. */
   samplers: Record<string, number>
-  loc: Record<string, WebGLUniformLocation | null>
+  // Uniform locations by name. A name the shader lacks stays null (a no-op location).
+  loc: UniformMap
   field?: FieldSource
 }
 
@@ -937,7 +947,7 @@ function program(
     state: "pending",
     uniforms,
     samplers,
-    loc: {},
+    loc: emptyUniforms(),
     field,
   }
   hub.programs.set(key, entry)
@@ -1002,7 +1012,7 @@ function poll(hub: Hub, entry: Entry) {
     return "failed"
   }
   for (const name of entry.uniforms) {
-    entry.loc[name] = gl.getUniformLocation(linked, name)
+    entry.loc[name as UniformName] = gl.getUniformLocation(linked, name)
   }
   gl.useProgram(linked)
   for (const [name, unit] of Object.entries(entry.samplers)) {
@@ -1045,7 +1055,7 @@ function bindNoise(hub: Hub, seed: Seed) {
   const table = new Uint8Array(256 * 256)
   for (let iy = 0; iy < 256; iy += 1) {
     for (let ix = 0; ix < 256; ix += 1) {
-      table[iy * 256 + ix] = bytes[256 + ((bytes[ix] + iy) % 256)]
+      table[iy * 256 + ix] = bytes[256 + (((bytes[ix] ?? 0) + iy) % 256)] ?? 0
     }
   }
   const texture = createTexture(gl, false)
@@ -1099,8 +1109,8 @@ function present(hub: Hub, { ctx }: Target, dotsX: number, dotsY: number) {
 function setField(
   gl: WebGL2RenderingContext,
   loc: Entry["loc"],
-  view: number[],
-  css: number[],
+  view: Vec2,
+  css: Vec2,
   dot: number,
   { time, pointer }: Frame
 ) {
@@ -1137,9 +1147,9 @@ function createFieldRenderer(hub: Hub, target: Target, layer: Layer): Renderer {
   let media: Media | null = null
   // Images upload once; video uploads a new frame on every draw.
   let mediaStale = false
-  let view = [1, 1]
-  let fieldView = [1, 1]
-  let css = [1, 1]
+  let view: Vec2 = [1, 1]
+  let fieldView: Vec2 = [1, 1]
+  let css: Vec2 = [1, 1]
 
   return {
     resize(dotsX, dotsY, cssX, cssY) {
@@ -1254,8 +1264,8 @@ function createPaletteRenderer(
     { uNoise: 2 }
   )
   const colours = new Float32Array(24)
-  let view = [1, 1]
-  let css = [1, 1]
+  let view: Vec2 = [1, 1]
+  let css: Vec2 = [1, 1]
 
   return {
     resize(dotsX, dotsY, cssX, cssY) {
@@ -1336,7 +1346,7 @@ function colorStops(
   const list = typeof colors === "string" ? [colors] : colors
   if (!palette) return list?.length ? list : ["currentColor"]
   if (!list?.length) return palette.palette
-  return list.length === 1 ? ["transparent", list[0]] : list
+  return list.length === 1 ? ["transparent", list[0] ?? "currentColor"] : list
 }
 
 let probeContext: CanvasRenderingContext2D | null = null
@@ -1363,7 +1373,7 @@ function resolveColors(host: HTMLElement, values: readonly string[]): Rgba[] {
     context.fillStyle = getComputedStyle(probe).color
     context.fillRect(0, 0, 1, 1)
     const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data
-    return [r / 255, g / 255, b / 255, a / 255]
+    return [(r ?? 0) / 255, (g ?? 0) / 255, (b ?? 0) / 255, (a ?? 255) / 255]
   })
   probe.remove()
   return colors
@@ -1379,7 +1389,7 @@ function resample(stops: Rgba[], count: number): Rgba[] {
     const high = stops[Math.min(from + 1, last)]
     const k = at - from
     const mix = (channel: 0 | 1 | 2 | 3) =>
-      low[channel] + (high[channel] - low[channel]) * k
+      (low?.[channel] ?? 0) + ((high?.[channel] ?? 0) - (low?.[channel] ?? 0)) * k
     return [mix(0), mix(1), mix(2), mix(3)]
   })
 }
@@ -1392,7 +1402,7 @@ function resolveStops(
 ): Rgba[] {
   let colors = resolveColors(host, values)
   if (!palette && colors.length === 1) {
-    const [r, g, b, a] = colors[0]
+    const [r, g, b, a] = colors[0] ?? [0, 0, 0, 1]
     colors = FADES.map((fade): Rgba => [r, g, b, a * fade])
   }
   const premultiplied = colors.map(([r, g, b, a]): Rgba => [
@@ -1511,7 +1521,7 @@ export function Dither({
     const root = rootRef.current
     if (!root) return
     const observer = new IntersectionObserver(
-      ([entry]) => setNear(entry.isIntersecting),
+      ([entry]) => setNear(entry?.isIntersecting ?? false),
       { rootMargin: "100px" }
     )
     observer.observe(root)

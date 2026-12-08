@@ -1,72 +1,60 @@
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react"
-import { useInView, useMotionValue, useSpring } from "motion/react"
+import { useMotionValue, useReducedMotion, useSpring } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
-interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
+/**
+ * Magic UI NumberTicker, adapted for TICKWRIT:
+ * - rolls from the previous value to the new one (not from 0 each time)
+ * - takes a `format` function so currency keeps its sign and real minus
+ * - honours prefers-reduced-motion (jumps straight to the value)
+ * - the visible text is aria-hidden; the final value is exposed via aria-label
+ */
+interface NumberTickerProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
   value: number
-  startValue?: number
-  direction?: "up" | "down"
-  delay?: number
-  decimalPlaces?: number
+  format: (n: number) => string
 }
 
-export function NumberTicker({
-  value,
-  startValue = 0,
-  direction = "up",
-  delay = 0,
-  className,
-  decimalPlaces = 0,
-  ...props
-}: NumberTickerProps) {
+export function NumberTicker({ value, format, className, ...props }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const motionValue = useMotionValue(direction === "down" ? value : startValue)
-  const springValue = useSpring(motionValue, {
-    damping: 60,
-    stiffness: 100,
-  })
-  const isInView = useInView(ref, { once: true, margin: "0px" })
+  const reduce = useReducedMotion()
+  const motionValue = useMotionValue(value)
+  const springValue = useSpring(motionValue, { damping: 40, stiffness: 260, restDelta: 0.001 })
+  const formatRef = useRef(format)
+  formatRef.current = format
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null
-
-    if (isInView) {
-      timer = setTimeout(() => {
-        motionValue.set(direction === "down" ? startValue : value)
-      }, delay * 1000)
+    if (reduce) {
+      springValue.jump(value)
+      if (ref.current) ref.current.textContent = formatRef.current(value)
+    } else {
+      motionValue.set(value)
     }
-
-    return () => {
-      if (timer !== null) {
-        clearTimeout(timer)
-      }
-    }
-  }, [motionValue, isInView, delay, value, direction, startValue])
+  }, [value, reduce, motionValue, springValue])
 
   useEffect(
     () =>
       springValue.on("change", (latest) => {
-        if (ref.current) {
-          ref.current.textContent = Intl.NumberFormat("en-US", {
-            minimumFractionDigits: decimalPlaces,
-            maximumFractionDigits: decimalPlaces,
-          }).format(Number(latest.toFixed(decimalPlaces)))
-        }
+        if (ref.current) ref.current.textContent = formatRef.current(latest)
       }),
-    [springValue, decimalPlaces]
+    [springValue]
+  )
+
+  // Snap to the exact final text when the spring settles (avoids rounding drift).
+  useEffect(
+    () =>
+      springValue.on("animationComplete", () => {
+        if (ref.current) ref.current.textContent = formatRef.current(value)
+      }),
+    [springValue, value]
   )
 
   return (
-    <span
-      ref={ref}
-      className={cn(
-        "inline-block tracking-wider text-black tabular-nums dark:text-white",
-        className
-      )}
-      {...props}
-    >
-      {startValue}
+    <span className={cn("inline-block tabular-nums", className)} {...props}>
+      <span ref={ref} aria-hidden>
+        {format(value)}
+      </span>
+      <span className="sr-only">{format(value)}</span>
     </span>
   )
 }

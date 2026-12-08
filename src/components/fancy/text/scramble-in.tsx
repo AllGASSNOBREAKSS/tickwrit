@@ -71,7 +71,7 @@ const ScrambleIn = forwardRef<ScrambleInHandle, ScrambleInProps>(
     }, [autoStart, startAnimation])
 
     useEffect(() => {
-      let interval: NodeJS.Timeout
+      let interval: ReturnType<typeof setInterval>
 
       if (isAnimating) {
         interval = setInterval(() => {

@@ -1,5 +1,5 @@
-import { ElementType, useEffect, useState } from "react"
-import { motion, Variants } from "motion/react"
+import { type ElementType, useEffect, useState } from "react"
+import { motion, type Variants } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -117,9 +117,9 @@ const Typewriter = ({
   const texts = Array.isArray(text) ? text : [text]
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout
+    let timeout: ReturnType<typeof setTimeout>
 
-    const currentText = texts[currentTextIndex]
+    const currentText = texts[currentTextIndex] ?? ""
 
     const startTyping = () => {
       if (isDeleting) {
@@ -179,7 +179,7 @@ const Typewriter = ({
           className={cn(
             cursorClassName,
             hideCursorOnType &&
-              (currentIndex < texts[currentTextIndex].length || isDeleting)
+              (currentIndex < (texts[currentTextIndex]?.length ?? 0) || isDeleting)
               ? "hidden"
               : ""
           )}
