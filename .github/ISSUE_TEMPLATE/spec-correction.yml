@@ -1,0 +1,25 @@
+name: Contract spec correction
+description: A tick size, tick value, multiplier or session is different from CME's published spec.
+labels: [contract-data]
+body:
+  - type: input
+    id: contract
+    attributes:
+      label: Contract
+      placeholder: SIL
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What TICKWRIT shows and what CME says
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: CME source link
+      description: Contract specs page, rulebook chapter, notice or fact card on cmegroup.com.
+      placeholder: https://www.cmegroup.com/…
+    validations:
+      required: true

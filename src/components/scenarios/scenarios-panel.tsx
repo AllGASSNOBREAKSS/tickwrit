@@ -1,70 +1,83 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useState } from 'react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { NotchedRail, RAIL } from '@/components/common/notched-rail'
+import { useGlide } from '@/hooks/use-prefs'
 import type { TradeModel } from '@/hooks/use-trade'
 import type { Direction } from '@/lib/calc'
-import { cn } from '@/lib/utils'
+import { BreakevenGauge } from './breakeven-gauge'
 import { PriceLadder } from './price-ladder'
 import { SessionSim } from './session-sim'
 import { SizeCompare } from './size-compare'
 
 const TABS = [
-  { value: 'ladder', label: 'Price ladder' },
-  { value: 'session', label: 'Session sim' },
-  { value: 'sizes', label: 'Size compare' },
+  { value: 'ladder', label: 'Price ladder', short: 'Ladder' },
+  { value: 'sizes', label: 'Size compare', short: 'Sizes' },
+  { value: 'sim', label: 'Simulator', short: 'Sim' },
 ] as const
+type Tab = (typeof TABS)[number]['value']
 
+/** 04 · SCENARIOS */
 export default function ScenariosPanel({
   model,
   direction,
   fees,
+  skin,
 }: {
   model: TradeModel
   direction: Direction
   fees: Record<string, number>
+  skin: string
 }) {
-  const [tab, setTab] = useState<string>('ladder')
-  const reduce = useReducedMotion()
+  const [tab, setTab] = useState<Tab>('ladder')
+  const glide = useGlide()
   return (
-    <section aria-labelledby="scenarios-title" className="panel p-4">
-      <Tabs value={tab} onValueChange={setTab} className="gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="scenarios-title" className="eyebrow">
-            04 · Scenarios
-          </h2>
-          <TabsList className="h-auto w-full rounded-xl border border-line bg-bg/60 p-1 sm:w-auto">
-            {TABS.map((t) => (
-              <TabsTrigger
-                key={t.value}
-                value={t.value}
-                className={cn(
-                  'relative z-0 rounded-lg border-0 px-3 py-1.5 font-mono text-xs shadow-none! data-active:bg-transparent',
-                  tab === t.value ? 'text-bg! hover:text-bg' : 'text-cream-dim hover:text-cream',
-                )}
-              >
-                {tab === t.value && (
-                  <motion.span
-                    layoutId="scenario-tab"
-                    aria-hidden
-                    className="absolute inset-0 -z-10 rounded-lg bg-cream"
-                    transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                  />
-                )}
-                {t.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+    <section
+      aria-labelledby="scenarios-title"
+      className={`card ${skin} flex flex-col gap-5 px-5 py-[22px] sm:px-[26px]`}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="scenarios-title" className="tab-label">
+          04 · Scenarios
+        </h2>
+        <NotchedRail<Tab>
+          tabs
+          label="Scenario"
+          size={RAIL.tabs}
+          value={tab}
+          onChange={setTab}
+          className="w-[520px] max-w-full"
+          options={TABS.map((t) => ({
+            value: t.value,
+            label: (
+              <>
+                <span className="sm:hidden">{t.short}</span>
+                <span className="max-sm:hidden">{t.label}</span>
+              </>
+            ),
+            id: `tab-${t.value}`,
+            controls: `panel-${t.value}`,
+          }))}
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-[22px]">
+        <div className="flex max-w-full min-w-0 flex-[3_1_520px] flex-col">
+          <motion.div
+            key={tab}
+            id={`panel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${tab}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={glide(0.7)}
+          >
+            {tab === 'ladder' && <PriceLadder model={model} direction={direction} />}
+            {tab === 'sizes' && <SizeCompare model={model} direction={direction} fees={fees} />}
+            {tab === 'sim' && <SessionSim model={model} />}
+          </motion.div>
         </div>
-        <TabsContent value="ladder">
-          <PriceLadder model={model} direction={direction} />
-        </TabsContent>
-        <TabsContent value="session">
-          <SessionSim model={model} />
-        </TabsContent>
-        <TabsContent value="sizes">
-          <SizeCompare model={model} direction={direction} fees={fees} />
-        </TabsContent>
-      </Tabs>
+        <BreakevenGauge value={model.result.breakevenWinRate} />
+      </div>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import { DEFAULT_CONTRACT_ID, familyOf, getContract } from '@/data/contracts'
 import type { Contract } from '@/data/contracts.schema'
 import {
   DEFAULT_FEES,
+  RR_PRESETS,
   applyRatio,
   computeTrade,
   fromPoints,
@@ -184,15 +185,20 @@ export function initialState(search: string): TradeState {
   const stored = loadSettings()
   const c = contractOf(url.c ?? DEFAULT_CONTRACT_ID)
   const entry = url.e ?? c.referencePrice
+  const t = url.t ?? c.tickSize * 40
+  const st = url.s ?? c.tickSize * 20
+  // Light up the matching R:R preset when the setup is exactly 1:1, 1:1.5, 1:2, 1:3 or 1:5.
+  const ratio = st > 0 ? Number((t / st).toPrecision(10)) : Number.NaN
+  const preset = (RR_PRESETS as readonly number[]).includes(ratio) ? ratio : null
   const s: TradeState = {
     contractId: c.id,
     direction: url.d ?? 'long',
     entry: str(entry),
     contracts: str(url.n ?? 1),
     mode: 'points',
-    target: str(url.t ?? c.tickSize * 40),
-    stop: str(url.s ?? c.tickSize * 20),
-    preset: null,
+    target: str(t),
+    stop: str(st),
+    preset,
     lock: 'stop',
     fees: { ...DEFAULT_FEES, ...stored.fees },
     account: stored.account ?? '',
@@ -279,6 +285,8 @@ export function deriveModel(state: TradeState): TradeModel {
   }
 }
 
+const SETUP_KEYS = new Set(['c', 'd', 'e', 'n', 't', 's'])
+
 export function useTrade() {
   const [state, dispatch] = useReducer(
     reducer,
@@ -298,7 +306,13 @@ export function useTrade() {
         t: model.target.wrongSide ? 0 : model.target.points,
         s: model.stop.wrongSide ? 0 : model.stop.points,
       })
-      if (qs !== window.location.search) window.history.replaceState(null, '', qs)
+      // Keep params that are not part of the setup (e.g. the theme, `th`).
+      const next = new URLSearchParams(qs)
+      new URLSearchParams(window.location.search).forEach((v, k) => {
+        if (!SETUP_KEYS.has(k)) next.set(k, v)
+      })
+      const url = `?${next.toString()}`
+      if (url !== window.location.search) window.history.replaceState(null, '', url)
     }, 250)
     return () => window.clearTimeout(id)
   }, [model, state.direction])

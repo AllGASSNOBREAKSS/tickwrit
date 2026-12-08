@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react"
-import { useMotionValue, useReducedMotion, useSpring } from "motion/react"
+import { useMotionValue, useSpring } from "motion/react"
+
+import { usePrefs } from "@/hooks/use-prefs"
 
 import { cn } from "@/lib/utils"
 
@@ -7,7 +9,8 @@ import { cn } from "@/lib/utils"
  * Magic UI NumberTicker, adapted for TICKWRIT:
  * - rolls from the previous value to the new one (not from 0 each time)
  * - takes a `format` function so currency keeps its sign and real minus
- * - honours prefers-reduced-motion (jumps straight to the value)
+ * - jumps straight to the value when Settings › Motion is off
+ * - never fades or blurs: the number is always visible while it counts
  * - the visible text is aria-hidden; the final value is exposed via aria-label
  */
 interface NumberTickerProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
@@ -17,7 +20,7 @@ interface NumberTickerProps extends Omit<ComponentPropsWithoutRef<"span">, "chil
 
 export function NumberTicker({ value, format, className, ...props }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const reduce = useReducedMotion()
+  const reduce = !usePrefs().motion
   const motionValue = useMotionValue(value)
   const springValue = useSpring(motionValue, { damping: 40, stiffness: 260, restDelta: 0.001 })
   const formatRef = useRef(format)
