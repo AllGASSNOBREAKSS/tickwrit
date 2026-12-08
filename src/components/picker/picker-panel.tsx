@@ -31,7 +31,7 @@ export function PickerPanel({
             options={family.map((c) => ({
               value: c.id,
               label: c.size === 'Standard' ? 'Std' : c.size,
-              ariaLabel: `${c.sizeLabel} (${c.id})`,
+              ariaLabel: `${c.size === 'Standard' ? 'Std' : c.size}: ${c.sizeLabel} (${c.id})`,
             }))}
           />
         </div>

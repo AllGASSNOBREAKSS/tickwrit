@@ -167,7 +167,7 @@ export function TradeBuilder({
             type="button"
             onClick={() => dispatch({ type: 'lock', value: fixedSide === 'stop' ? 'target' : 'stop' })}
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-cream-dim transition-colors hover:text-cream"
-            aria-label={`Fixed side: ${fixedSide}. Click to fix the ${fixedSide === 'stop' ? 'target' : 'stop'} instead.`}
+            aria-label={`Fixed: ${fixedSide === 'stop' ? 'Stop' : 'Target'}. Click to fix the ${fixedSide === 'stop' ? 'target' : 'stop'} instead.`}
           >
             {state.preset === null ? (
               <Unlock className="size-3" aria-hidden />
@@ -183,7 +183,7 @@ export function TradeBuilder({
           value={state.preset === null ? 'custom' : String(state.preset)}
           onChange={(v) => dispatch({ type: 'preset', value: v === 'custom' ? null : Number(v) })}
           options={[
-            ...RR_PRESETS.map((r) => ({ value: String(r), label: `1:${r}`, ariaLabel: `1 to ${r}` })),
+            ...RR_PRESETS.map((r) => ({ value: String(r), label: `1:${r}` })),
             { value: 'custom', label: 'Custom' },
           ]}
         />

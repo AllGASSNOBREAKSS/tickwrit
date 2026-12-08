@@ -103,7 +103,9 @@ export default function App() {
             ))}
           </div>
 
-          <Suspense fallback={<div className="panel h-48 animate-pulse" aria-label="Loading scenarios" />}>
+          <Suspense
+            fallback={<div className="panel h-[560px] animate-pulse" role="status" aria-label="Loading scenarios" />}
+          >
             <ScenariosPanel model={model} direction={state.direction} fees={state.fees} />
           </Suspense>
         </main>

@@ -1,5 +1,5 @@
 import { File, Folder, Tree, type TreeViewElement } from '@/components/ui/file-tree'
-import { ASSET_CLASS_ORDER, CONTRACTS } from '@/data/contracts'
+import { ASSET_CLASS_ORDER, CONTRACTS, getContract } from '@/data/contracts'
 import { cn } from '@/lib/utils'
 
 const folderId = (...parts: string[]) => `dir:${parts.join('/')}`
@@ -27,6 +27,11 @@ function buildTree(): TreeViewElement[] {
 
 const ELEMENTS = buildTree()
 
+function expandedFor(id: string): string[] {
+  const c = getContract(id)
+  return c ? [folderId(c.assetClass), folderId(c.assetClass, c.family)] : []
+}
+
 const TickIcon = ({ active }: { active: boolean }) => (
   <svg viewBox="0 0 12 12" className="size-3 shrink-0" aria-hidden>
     <path
@@ -49,6 +54,8 @@ export function MarketTree({ selectedId, onSelect }: { selectedId: string; onSel
       <Tree
         // initialSelectedId drives auto-expansion of the selected contract's folders
         initialSelectedId={selectedId}
+        // Open the selected contract's folders on the very first render (avoids a layout shift).
+        initialExpandedItems={expandedFor(selectedId)}
         elements={ELEMENTS}
         indicator
         sort="none"

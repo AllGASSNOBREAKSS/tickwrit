@@ -6,7 +6,7 @@
 <p align="center"><em>Know the cost of every tick before you take it.</em></p>
 
 <p align="center">
-  <a href="__LIVE_URL__"><b>Live demo</b></a> ·
+  <a href="https://tickwrit.vercel.app"><b>Live demo</b></a> ·
   <a href="#contract-data">Contract data</a> ·
   <a href="#the-math">The math</a> ·
   <a href="#local-setup">Local setup</a>
