@@ -1,50 +1,81 @@
 <p align="center">
-  <img src="public/favicon.svg" width="84" alt="TICKWRIT logo: a typewriter key holding a T whose crossbar is a price-tick ladder" />
+  <img src="public/favicon.svg" width="84" alt="TICKWRIT logo: a typewriter key with three tick lines and a T stem" />
 </p>
 
 <h1 align="center">TICKWRIT</h1>
 <p align="center"><em>Know the cost of every tick before you take it.</em></p>
 
 <p align="center">
-  <a href="https://tickwrit.vercel.app"><b>Live demo</b></a> ·
-  <a href="#contract-data">Contract data</a> ·
-  <a href="#the-math">The math</a> ·
-  <a href="#local-setup">Local setup</a>
+  <a href="https://github.com/AllGASSNOBREAKSS/tickwrit/actions/workflows/ci.yml"><img src="https://github.com/AllGASSNOBREAKSS/tickwrit/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-EFE6D2?labelColor=141413" alt="MIT license" /></a>
+  <a href="https://tickwrit.vercel.app"><img src="https://img.shields.io/badge/live-tickwrit.vercel.app-EFE6D2?labelColor=141413" alt="Live site" /></a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="TICKWRIT on desktop: instrument picker, trade builder and results" width="100%" />
+  <a href="https://tickwrit.vercel.app"><b>Live app</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#contract-data">Contract data</a> ·
+  <a href="#the-math">The math</a> ·
+  <a href="#local-setup">Local setup</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-A one-page futures P&L and risk calculator for day traders. Pick a CME market and contract size,
-enter direction, entry, contracts, target and stop, and see net P&L, risk, R:R, breakeven win rate,
-expectancy and scenarios update on every keystroke. Every number has an ⓘ that shows the formula
-with your numbers plugged in.
+<p align="center">
+  <img src="docs/screenshot.png" alt="TICKWRIT on desktop, Ledger theme: market tree and spec card, trade builder, cream trade receipt, and the price ladder with a breakeven gauge" width="100%" />
+</p>
+
+A one-page futures P&L and risk calculator for day traders. Pick a CME market and contract size, set
+direction, entry, contracts, stop and R:R, and read the result off a typed trade receipt that updates on
+every keystroke: net P&L after fees, breakeven win rate, size equivalents, account risk and more. Every
+number has an ⓘ that shows its formula with your numbers plugged in.
+
+<p align="center">
+  <img src="docs/screenshot-mobile.png" alt="TICKWRIT on a 375px phone screen" width="280" />
+</p>
 
 ## Features
 
-- **30 CME contracts** across equity index, metals, energy, crypto, FX and rates: standard, E-mini,
-  micro, 100-oz and 1-oz sizes, each checked against CME Group's published specs.
-- **Instrument picker**: market tree (asset class › family › size), keyboard search
-  (`mnq`, `gold`, `silver micro`), a size switcher and a spec card that links to CME.
-- **Trade builder**: long/short, tick-stepped entry, quick contract chips, distances in
-  **points, ticks or absolute price**, R:R presets (1:1 to 1:5) with a lock to choose the fixed side,
-  per-size-class fees, account size, risk % and win rate.
-- **Results**: net win and net loss after fees, target/stop prices, ticks, planned vs net R:R,
-  breakeven win rate, expectancy, breakeven exit, notional, $ per point, % of account at risk,
-  max contracts for your risk %, and size equivalents (`3 NQ = 30 MNQ`).
-- **Explain every number**: hover or tap ⓘ for the formula with your real values.
-- **Scenarios** (lazy-loaded):
-  - _Price ladder_: table and bar chart of net P&L from −3R to +3R, breakeven row marked.
-  - _Session simulator_: 1,000 seeded Monte Carlo runs in a Web Worker, with median equity curve,
-    5th–95th percentile band, chance of ending green, max drawdown (median and 95th) and losing streaks.
-  - _Size compare_: the same trade on every size of the family, side by side.
+- **30 CME contracts** across equity index, metals, energy, crypto, FX and rates (standard, E-mini,
+  micro, 100-oz and 1-oz sizes), each checked against CME Group's published specs.
+- **01 · Market**: a market tree (family › size, with $/pt on every row), keyboard search
+  (`mnq`, `gold`, `silver micro`, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) and a spec card that
+  links to CME.
+- **02 · Build the trade**: size and direction rails, a tick-stepped entry, contract chips, stop and
+  target in **points, ticks or absolute price**, and R:R presets (1:1 to 1:5) that keep either the stop
+  or the target fixed.
+- **03 · Trade receipt**: position, gross target and stop, fees, notional, prices and ticks, the two
+  big net totals, breakeven win rate, $ per point, size equivalents (`3 NQ = 30 MNQ`), a net R:R stamp,
+  breakeven exit, account at risk, max contracts for your risk %, and expectancy.
+- **04 · Scenarios** (lazy-loaded), next to a breakeven-win-rate gauge:
+  - _Price ladder_: net P&L from −1R to your target R on a notched bar track.
+  - _Size compare_: the same trade on every size of the family.
+  - _Simulator_: 1,000 seeded Monte Carlo sessions in a Web Worker, with the median equity curve,
+    5th–95th percentile band, chance of ending green, max drawdown and losing streaks.
+- **Settings**: motion on/off, distance units, which side a preset keeps fixed, fees per size class,
+  account size, risk per trade and win rate. Everything is saved on your device.
 - **Edge cases handled**: empty inputs, no stop (R:R ∞, risk unlimited), fees that eat the target,
   wrong-side price levels, off-tick entries (snapped and flagged), huge contract counts.
-- **Shareable setups**: the trade syncs to the URL, e.g. `?c=MNQ&d=long&e=21500&n=3&t=40&s=20`
-  (`t`/`s` are distances in points). Fees, account size and risk % persist in `localStorage`.
-- **Accessible**: full keyboard support, cream focus rings, ARIA labels, and color is never the only
-  signal (gains carry `+` and ▲, losses a real minus `−` and ▼). Honors `prefers-reduced-motion`.
+- **Shareable setups**: the trade and theme sync to the URL, e.g.
+  `?c=MNQ&d=long&e=21500&n=3&t=40&s=20&th=ledger` (`t`/`s` are distances in points).
+- **Accessible**: full keyboard support (arrow keys move every rail), visible focus, ARIA labels,
+  and color is never the only signal (gains carry `+` and ▲, losses a real minus `−` and ▼).
+
+## Design: the Ledger
+
+Black page, cream paper, typewriter type (Special Elite for display, Courier Prime for everything
+else, both self-hosted). Green and red are used only for profit/loss and long/short.
+
+- **Themes** (header rail, saved in `localStorage` and the URL as `th=`):
+  - **Ledger** (default): ruled lines, a double margin rule and a faint "GENERAL LEDGER".
+  - **Chart**: faint cream candlesticks, a dashed average line, and a price grid labeled from your
+    entry and stop.
+  - **Receipt**: tilted receipt slips that print your current trade.
+- **Notched rails**: one shared switch (`src/components/common/notched-rail.tsx`) for size,
+  direction, R:R, scenario tabs and theme. A tinted pill and a 3px marker glide to the active option
+  (0.8s, `cubic-bezier(.22,1,.36,1)`) with a slower trail behind them. No bounce, no blur.
+- **Motion rules**: values update in place and never replay an enter animation, so changing an input
+  never flickers the page. Only the two receipt totals count up. Settings › Motion turns every
+  transition off (it starts off if your OS asks for reduced motion).
 
 ## Prices are reference, not live
 
@@ -103,13 +134,13 @@ multipliers. `pnpm build` runs the contract tests before bundling.
 | 10-Yr Note   | ZN  | Standard                | CBOT  |      1,000 | 1/64 (0.015625) |    $15.625 | [specs](https://www.cmegroup.com/markets/interest-rates/us-treasury/10-year-us-treasury-note.contractSpecs.html)                                                                                                   |
 | 30-Yr Bond   | ZB  | Standard                | CBOT  |      1,000 |  1/32 (0.03125) |     $31.25 | [specs](https://www.cmegroup.com/markets/interest-rates/us-treasury/30-year-us-treasury-bond.contractSpecs.html)                                                                                                   |
 
-### How it was verified, and what changed versus the original brief
+### How it was verified
 
 - **Method.** cmegroup.com's contract-spec pages return HTTP 403 to automated requests from the build
   environment. Each row was therefore checked against CME Group's own published text (contract-spec
   page content, COMEX/NYMEX/CBOT rulebook chapters, fact cards and FAQs on cmegroup.com) as indexed
   by search on 2026-12-08. Before relying on a number with real money, open the linked CME page.
-- **No tick or multiplier values changed.** All 30 rows in the original spec table matched CME.
+- **No tick or multiplier values needed correcting.** All 30 rows matched CME.
 - **Silver (checked carefully):** SI outright tick $0.005 = $25.00 (spreads/settlement use $0.001).
   SIL outright tick $0.005 = $5.00. The tick was cut from $0.01 in September 2020
   ([SER-8635](https://www.cmegroup.com/notices/ser/2020/08/SER-8635.pdf)). SIC is $0.01 = $1.00 per
@@ -174,10 +205,10 @@ streak (median, worst). Runs in a Web Worker.
 
 ## Tech stack
 
-Vite · React 19 · TypeScript (`strict`, `noUncheckedIndexedAccess`) · Tailwind CSS v4 · shadcn/ui ·
-Magic UI (Dither, File Tree, Number Ticker, Border Beam) · Fancy Components (Typewriter, Scramble In) ·
-loading.dev (Steps, Scan) · Ariakit (instrument combobox only) · Motion · Zod · Recharts via shadcn
-chart · decimal.js · Vitest · @fontsource (Special Elite, Courier Prime) · pnpm.
+Vite · React 19 · TypeScript (`strict`, `noUncheckedIndexedAccess`) · Tailwind CSS v4 · shadcn/ui
+(Popover, Tooltip, ScrollArea, Chart) · Magic UI (File Tree, Number Ticker) · Fancy Components
+(Typewriter, Scramble In, first load only) · loading.dev (Steps, Scan) · Ariakit (instrument combobox)
+· Motion · Zod · Recharts · decimal.js · Vitest · @fontsource · pnpm.
 
 TypeScript is pinned to 6.0 because typescript-eslint does not support TS 7 yet.
 
@@ -197,25 +228,26 @@ pnpm build        # typecheck → contract validation → vite build
 ```
 tickwrit/
 ├─ public/                 favicon.svg, og.png
-├─ docs/                   screenshots
+├─ docs/                   README screenshots
 ├─ src/
 │  ├─ components/
+│  │  ├─ brand/            logo, header, ticker tape, theme backgrounds, boot screen
+│  │  ├─ common/           notched rail, line field, formula popover
+│  │  ├─ picker/           01 · market tree, search, spec card
+│  │  ├─ builder/          02 · trade builder
+│  │  ├─ results/          03 · trade receipt
+│  │  ├─ scenarios/        04 · price ladder, size compare, simulator, breakeven gauge (lazy)
+│  │  ├─ settings/         settings popover
 │  │  ├─ ui/               shadcn + Magic UI components (vendored)
-│  │  ├─ fancy/            Fancy Components text effects (vendored)
-│  │  ├─ common/           segmented control, number field, formula popover
-│  │  ├─ picker/           market tree, search, spec card
-│  │  ├─ builder/          trade builder, direction toggle
-│  │  ├─ results/          results panel
-│  │  ├─ scenarios/        price ladder, session sim, size compare (lazy)
-│  │  └─ brand/            logo, boot screen
+│  │  └─ fancy/            Fancy Components text effects (vendored)
 │  ├─ data/                contracts.ts, contracts.schema.ts
-│  ├─ hooks/               use-trade.ts (reducer, derived model, URL + storage sync)
-│  ├─ lib/                 calc.ts, format.ts, explain.ts, montecarlo.ts, montecarlo.worker.ts,
-│  │                       price-provider.ts, url-state.ts, search.ts
-│  ├─ styles/              globals.css (theme + palette)
+│  ├─ hooks/               use-trade.ts (reducer, derived model, URL + storage sync), use-prefs.ts (theme, motion)
+│  ├─ lib/                 calc.ts, format.ts, explain.ts, montecarlo.ts (+ worker), url-state.ts,
+│  │                       price-provider.ts, search.ts, labels.ts
+│  ├─ styles/globals.css   palette, theme skins, receipt paper, motion rules
 │  └─ App.tsx, main.tsx
-├─ tests/                  calc.test.ts, contracts.test.ts, format.test.ts, state.test.ts
-└─ .github/workflows/ci.yml
+├─ tests/                  calc, contracts, format and state tests
+└─ .github/                CI, issue and PR templates, Dependabot
 ```
 
 ## How to add a new contract
@@ -230,6 +262,12 @@ tickwrit/
 4. `pnpm test`. The schema, tick-value, ratio and source checks must pass.
 
 If you cannot verify a spec from CME, leave the contract out.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Spec corrections are the most valuable contribution: open a
+[contract spec issue](https://github.com/AllGASSNOBREAKSS/tickwrit/issues/new?template=spec-correction.yml)
+with the CME source. Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Disclaimer
 

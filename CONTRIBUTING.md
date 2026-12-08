@@ -19,13 +19,18 @@ pnpm lint && pnpm typecheck && pnpm format:check
 - **Money math goes through decimal.js** (`src/lib/calc.ts`). No raw float sums of dollars.
 - **Every formula change needs a hand-checked test** in `tests/calc.test.ts`.
 - Keep `src/lib/*` pure: no React or DOM imports.
-- Use only the eight palette colors defined in `src/styles/globals.css`.
+- Use only the palette tokens in `src/styles/globals.css`. Green and red mean profit/loss and long/short only.
+- Switches are `NotchedRail`. Keep the motion rules: glide easing, no bounce, no blur, and never re-play an enter animation when a value changes.
 - No live-price scraping. A real feed must implement `PriceProvider` in `src/lib/price-provider.ts`
   and come from a licensed source.
 
 ## Adding a contract
 
 See "How to add a new contract" in the README.
+
+## Reporting issues
+
+Use the issue templates: **Bug report** or **Contract spec correction** (include the CME link).
 
 ## Pull requests
 

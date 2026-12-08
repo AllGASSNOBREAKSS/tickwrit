@@ -1,32 +1,32 @@
-import { useMemo, useState } from 'react'
-import { Bar, BarChart, Cell, ReferenceLine, XAxis, YAxis } from 'recharts'
-import { Segmented } from '@/components/common/segmented'
-import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
+import { useMemo } from 'react'
 import type { TradeModel } from '@/hooks/use-trade'
 import { priceLadder, type Direction } from '@/lib/calc'
-import { MINUS, arrowFor, formatMoney, formatPrice, formatQty } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { MINUS, formatMoney, formatPrice } from '@/lib/format'
 
-const chartConfig = { pnl: { label: 'Net P&L', color: 'var(--cream)' } } satisfies ChartConfig
+/** The R multiples the ladder shows, from −1R up to the trade's R. */
+const MULTIPLES = [-1, -0.5, 0, 0.5, 1, 1.5, 2, 3, 5]
 
+const rLabel = (r: number) => `${r > 0 ? '+' : r < 0 ? MINUS : ''}${Math.abs(r)}R`
+
+/** Price ladder: net P&L after fees from −1R to the selected R, with bars on a notched track. */
 export function PriceLadder({ model, direction }: { model: TradeModel; direction: Direction }) {
-  const [step, setStep] = useState('0.5')
   const c = model.contract
-  const rows = useMemo(
-    () =>
-      priceLadder({
-        contract: c,
-        direction,
-        entry: model.entry,
-        contracts: model.n,
-        stopPoints: model.result.noStop ? 0 : model.stop.points,
-        targetPoints: model.target.points,
-        feePerContract: model.fee,
-        step: Number(step),
-        maxR: 3,
-      }),
-    [c, direction, model.entry, model.n, model.stop.points, model.target.points, model.result.noStop, model.fee, step],
-  )
+  const planned = model.result.plannedRR
+  const top = planned === null || !Number.isFinite(planned) ? 3 : Math.max(1, planned)
+  const rows = useMemo(() => {
+    const all = priceLadder({
+      contract: c,
+      direction,
+      entry: model.entry,
+      contracts: model.n,
+      stopPoints: model.result.noStop ? 0 : model.stop.points,
+      targetPoints: model.target.points,
+      feePerContract: model.fee,
+      step: 0.5,
+      maxR: 5,
+    })
+    return all.filter((r) => MULTIPLES.includes(r.r) && r.r <= top + 1e-9).reverse()
+  }, [c, direction, model.entry, model.n, model.stop.points, model.target.points, model.result.noStop, model.fee, top])
 
   if (rows.length === 0) {
     return (
@@ -35,131 +35,61 @@ export function PriceLadder({ model, direction }: { model: TradeModel; direction
       </p>
     )
   }
-
-  const unitLabel = model.result.noStop
-    ? '1R = target distance (no stop set)'
-    : `1R = ${formatQty(model.stop.points, c.priceDecimals)} pts`
-  const chartRows = [...rows]
-    .reverse()
-    .map((r) => ({ ...r, label: `${r.r > 0 ? '+' : r.r < 0 ? MINUS : ''}${Math.abs(r.r)}R` }))
+  const max = Math.max(...rows.map((r) => Math.abs(r.pnl))) || 1
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-cream-dim">
-          Net P&L after fees if price moves {MINUS}3R to +3R. {unitLabel}.
-        </p>
-        <div className="w-56">
-          <Segmented
-            label="Ladder step"
-            size="sm"
-            value={step}
-            onChange={setStep}
-            options={[
-              { value: '0.25', label: '0.25R' },
-              { value: '0.5', label: '0.5R' },
-              { value: '1', label: '1R' },
-            ]}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="max-h-[420px] overflow-auto rounded-xl border border-line">
-          <table className="w-full text-sm">
-            <caption className="sr-only">Price ladder: net profit and loss at each R multiple</caption>
-            <thead className="sticky top-0 bg-surface-2 text-left">
-              <tr className="eyebrow">
-                <th scope="col" className="px-3 py-2 font-normal">
-                  R
-                </th>
-                <th scope="col" className="px-3 py-2 font-normal">
-                  Price
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">
-                  Net P&L
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr
-                  key={r.r}
-                  className={cn(
-                    'num border-t border-line',
-                    r.isEntry && 'bg-cream/5',
-                    r.isBreakeven && 'outline outline-1 -outline-offset-1 outline-cream/40',
-                  )}
+    <table className="w-full border-collapse text-[15px]">
+      <caption className="sr-only">Price ladder: net profit and loss after fees at each R multiple</caption>
+      <thead>
+        <tr className="text-left text-[11px] tracking-[.16em] text-cream-dim">
+          <th scope="col" className="w-[96px] pb-2 font-normal">
+            MOVE
+          </th>
+          <th scope="col" className="w-[120px] pb-2 font-normal">
+            PRICE
+          </th>
+          <th scope="col" className="ladder-bar pb-2 font-normal">
+            <span className="sr-only">Bar</span>
+          </th>
+          <th scope="col" className="w-[140px] pb-2 text-right font-normal">
+            NET P&amp;L
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => {
+          const col = r.pnl >= 0 ? 'var(--profit)' : 'var(--loss)'
+          return (
+            <tr key={r.r} className="ladder-row border-t border-cream/7">
+              <td className="py-[7px] text-cream-dim">
+                {rLabel(r.r)}
+                {r.isEntry && <span className="ml-1.5 text-[10px] tracking-wider">ENTRY</span>}
+                {r.isBreakeven && <span className="ml-1.5 text-[10px] tracking-wider text-cream">≈ BE</span>}
+              </td>
+              <td className="num py-[7px]">{formatPrice(c, r.price)}</td>
+              <td className="ladder-bar py-[7px] pr-3">
+                <div
+                  className="h-2.5"
+                  style={{
+                    background: 'repeating-linear-gradient(90deg, rgba(239,230,210,.12) 0 1px, transparent 1px 6px)',
+                  }}
                 >
-                  <td className="px-3 py-1.5 text-cream-dim">
-                    {r.r > 0 ? '+' : r.r < 0 ? MINUS : ''}
-                    {Math.abs(r.r)}R{r.isEntry && <span className="ml-1 text-[10px]">entry</span>}
-                    {r.isBreakeven && <span className="ml-1 text-[10px] text-cream">≈ breakeven</span>}
-                  </td>
-                  <td className="px-3 py-1.5 text-cream">{formatPrice(c, r.price)}</td>
-                  <td
-                    className={cn(
-                      'px-3 py-1.5 text-right',
-                      r.pnl > 0 ? 'text-profit' : r.pnl < 0 ? 'text-loss' : 'text-cream',
-                    )}
-                  >
-                    <span aria-hidden className="mr-1 text-[10px]">
-                      {arrowFor(r.pnl)}
-                    </span>
-                    {formatMoney(r.pnl)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full lg:h-[420px]">
-          <BarChart data={chartRows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} accessibilityLayer>
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--cream-dim)', fontSize: 11 }}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              width={72}
-              tick={{ fill: 'var(--cream-dim)', fontSize: 11 }}
-              tickFormatter={(v: number) => formatMoney(v, { sign: false }).replace('.00', '')}
-            />
-            <ReferenceLine y={0} stroke="var(--cream)" strokeOpacity={0.3} />
-            <ChartTooltip
-              cursor={{ fill: 'var(--cream)', fillOpacity: 0.05 }}
-              content={({ active, payload }) => {
-                const p = payload?.[0]?.payload as (typeof chartRows)[number] | undefined
-                if (!active || !p) return null
-                return (
-                  <div className="num rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-xs">
-                    <div className="text-cream-dim">
-                      {p.label} @ {formatPrice(c, p.price)}
-                    </div>
-                    <div className={p.pnl >= 0 ? 'text-profit' : 'text-loss'}>
-                      {arrowFor(p.pnl)} {formatMoney(p.pnl)}
-                    </div>
-                  </div>
-                )
-              }}
-            />
-            <Bar dataKey="pnl" radius={3} isAnimationActive={false}>
-              {chartRows.map((r) => (
-                <Cell
-                  key={r.r}
-                  fill={r.pnl >= 0 ? 'var(--profit)' : 'var(--loss)'}
-                  fillOpacity={r.isBreakeven ? 1 : 0.75}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ChartContainer>
-      </div>
-    </div>
+                  <div
+                    className="bar h-2.5 opacity-85"
+                    style={{ width: `${Math.max(2, (Math.abs(r.pnl) / max) * 100)}%`, backgroundColor: col }}
+                  />
+                </div>
+              </td>
+              <td className="num py-[7px] text-right font-bold" style={{ color: col }}>
+                <span aria-hidden className="mr-1 text-[11px]">
+                  {r.pnl >= 0 ? '▲' : '▼'}
+                </span>
+                {formatMoney(r.pnl)}
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }

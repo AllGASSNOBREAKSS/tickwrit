@@ -1,0 +1,22 @@
+name: Bug report
+description: Something is calculated or displayed wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Setup link
+      description: Copy the page URL. It contains the whole trade setup (no personal data).
+      placeholder: https://tickwrit.vercel.app/?c=MNQ&d=long&e=21500&n=3&t=40&s=20
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 140 on Windows, Safari on iPhone…

@@ -24,12 +24,12 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
       aria-label="Loading TICKWRIT"
       onClick={onDone}
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: 'blur(6px)' }}
-      transition={{ duration: 0.18 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 grid cursor-pointer place-items-center bg-bg"
     >
       <div className="flex flex-col items-center gap-5">
-        <LogoMark className="size-16" />
+        <LogoMark className="size-16" draw />
         <Typewriter
           as="p"
           text="TICKWRIT"

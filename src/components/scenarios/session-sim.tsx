@@ -1,7 +1,7 @@
 import { Scan } from 'loading-dev'
 import { useEffect, useRef, useState } from 'react'
 import { Area, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts'
-import { NumberField } from '@/components/common/number-field'
+import { LineField } from '@/components/common/line-field'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
 import type { TradeModel } from '@/hooks/use-trade'
 import type { SimResult } from '@/lib/montecarlo'
@@ -18,8 +18,8 @@ const RUNS = 1000
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: 'profit' | 'loss' }) {
   return (
-    <div className="rounded-xl border border-line bg-bg/60 px-3 py-2.5">
-      <div className="eyebrow">{label}</div>
+    <div className="rounded border border-line px-3 py-2.5">
+      <div className="field-label">{label}</div>
       <div
         className={cn(
           'num mt-0.5 text-lg',
@@ -87,23 +87,17 @@ export function SessionSim({ model }: { model: TradeModel }) {
         loss ({formatLoss(r.netLoss)}). Every trade hits target or stop; no partials, no slippage.
       </p>
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-5">
-        <NumberField label="Trades / day" value={tpd} onChange={setTpd} step={1} min={1} decimals={0} />
-        <NumberField label="Days" value={days} onChange={setDays} step={1} min={1} decimals={0} />
-        <NumberField label="Win rate" value={wr} onChange={setWr} step={1} min={0} decimals={0} suffix="%" />
-        <NumberField
-          label="Seed"
-          value={String(seed)}
-          onChange={(v) => setSeed(Number(v) || 0)}
-          step={1}
-          decimals={0}
-        />
+        <LineField label="Trades / day" value={tpd} onChange={setTpd} step={1} min={1} decimals={0} />
+        <LineField label="Days" value={days} onChange={setDays} step={1} min={1} decimals={0} />
+        <LineField label="Win rate" value={wr} onChange={setWr} step={1} min={0} decimals={0} suffix="%" />
+        <LineField label="Seed" value={String(seed)} onChange={(v) => setSeed(Number(v) || 0)} step={1} decimals={0} />
         <button
           type="button"
           onClick={run}
           disabled={!ready || running}
-          className="col-span-2 flex h-[42px] items-center justify-center gap-2 rounded-xl border border-cream bg-cream px-4 font-display text-sm tracking-widest text-bg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-1"
+          className="key col-span-2 flex h-10 items-center justify-center gap-2 border-cream! bg-cream px-4 font-display text-base tracking-[.2em] text-ink disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-1"
         >
-          {running ? <Scan size={18} color="var(--bg)" /> : null}
+          {running ? <Scan size={18} color="var(--ink)" /> : null}
           {running ? 'RUNNING' : 'RUN'}
         </button>
       </div>
@@ -112,7 +106,7 @@ export function SessionSim({ model }: { model: TradeModel }) {
 
       <div className="relative min-h-[300px]" aria-busy={running}>
         {running && (
-          <div className="absolute inset-0 z-10 grid place-items-center rounded-xl bg-bg/60" role="status">
+          <div className="absolute inset-0 z-10 grid place-items-center rounded bg-bg/70" role="status">
             <span className="flex flex-col items-center gap-2 text-xs text-cream-dim">
               <Scan size={36} color="var(--cream)" />
               Simulating {RUNS.toLocaleString()} sessions…

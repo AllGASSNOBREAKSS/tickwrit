@@ -1,7 +1,6 @@
 import type { TradeModel } from '@/hooks/use-trade'
 import { DEFAULT_FEES, computeTrade, type Direction } from '@/lib/calc'
-import { formatLoss, formatMoney, formatPct, formatQty, formatTickValue } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { formatLoss, formatMoney, formatPct } from '@/lib/format'
 
 /** The same trade (same contracts, same distances) on every size of the family. */
 export function SizeCompare({
@@ -35,75 +34,36 @@ export function SizeCompare({
     })
     return { c, r, fee }
   })
-  const rows: {
-    label: string
-    get: (x: (typeof cols)[number]) => string
-    tone?: (x: (typeof cols)[number]) => string
-  }[] = [
-    { label: 'Tick value', get: (x) => formatTickValue(x.c.tickValue) },
-    { label: '$ per 1.00 (position)', get: (x) => formatMoney(x.r.dollarPerPointPosition, { sign: false }) },
-    { label: 'Round-turn fees', get: (x) => formatMoney(x.r.fees, { sign: false }) },
-    {
-      label: '▲ If target hits',
-      get: (x) => formatMoney(x.r.netWin),
-      tone: (x) => (x.r.netWin >= 0 ? 'text-profit' : 'text-loss'),
-    },
-    {
-      label: '▼ If stop hits',
-      get: (x) => (x.r.noStop ? 'unlimited' : formatLoss(x.r.netLoss)),
-      tone: () => 'text-loss',
-    },
-    { label: 'Breakeven win rate', get: (x) => formatPct(x.r.breakevenWinRate) },
-    { label: 'Notional', get: (x) => formatMoney(x.r.notional, { sign: false }) },
-    { label: 'Max contracts (risk %)', get: (x) => (x.r.maxContracts === null ? '—' : String(x.r.maxContracts)) },
-  ]
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-cream-dim">
-        {model.n} contract{model.n === 1 ? '' : 's'} of each size, same entry, target and stop. Fees use your saved
-        value for each size class.
-      </p>
-      <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="w-full min-w-[420px] text-sm">
-          <caption className="sr-only">Size comparison for {model.contract.family}</caption>
-          <thead className="bg-surface-2">
-            <tr>
-              <th scope="col" className="eyebrow px-3 py-2 text-left font-normal">
-                Same trade on
-              </th>
-              {cols.map((x) => (
-                <th
-                  key={x.c.id}
-                  scope="col"
-                  className={cn(
-                    'px-3 py-2 text-right font-display text-base',
-                    x.c.id === model.contract.id ? 'text-cream' : 'text-cream-dim',
-                  )}
-                >
-                  {x.c.id}
-                  <div className="font-mono text-[10px] tracking-normal text-cream-dim">
-                    {x.c.sizeLabel} · ×{formatQty(x.c.ratioToStandard)}
-                  </div>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label} className="border-t border-line">
-                <th scope="row" className="px-3 py-2 text-left text-xs font-normal text-cream-dim">
-                  {row.label}
-                </th>
-                {cols.map((x) => (
-                  <td key={x.c.id} className={cn('num px-3 py-2 text-right', row.tone ? row.tone(x) : 'text-cream')}>
-                    {row.get(x)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="flex flex-col gap-2">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+        {cols.map(({ c, r, fee }) => (
+          <li
+            key={c.id}
+            className="flex flex-col gap-2 rounded border p-[18px]"
+            style={{ borderColor: c.id === model.contract.id ? 'rgba(239,230,210,.4)' : 'rgba(239,230,210,.14)' }}
+          >
+            <span className="font-display text-[28px] leading-tight">
+              {model.n} × {c.id}
+            </span>
+            <span className="text-[13px] text-cream-dim">
+              {formatMoney(c.multiplier, { sign: false })} per point per contract · fees{' '}
+              {formatMoney(fee, { sign: false })}
+            </span>
+            <span
+              className="num text-[26px] font-bold"
+              style={{ color: r.netWin >= 0 ? 'var(--profit)' : 'var(--loss)' }}
+            >
+              {r.netWin >= 0 ? '▲' : '▼'} {formatMoney(r.netWin)}
+            </span>
+            <span className="num text-[26px] font-bold text-loss">
+              ▼ {r.noStop ? 'unlimited' : formatLoss(r.netLoss)}
+            </span>
+            <span className="text-xs text-cream-dim">breakeven win rate {formatPct(r.breakevenWinRate)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="pt-2 text-[13px] text-cream-dim">Same trade, same points. Only the size changes the dollars.</p>
     </div>
   )
 }
