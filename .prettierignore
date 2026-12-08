@@ -1,0 +1,6 @@
+dist
+coverage
+pnpm-lock.yaml
+src/components/ui
+src/components/fancy
+*.png

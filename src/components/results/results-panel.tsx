@@ -47,7 +47,12 @@ function Hero({
         {label}
         <FormulaPopover title={label} formula={explain(formulaKey, model, direction)} />
       </span>
-      <span className={cn('flex items-baseline gap-1.5 font-mono text-[clamp(1.35rem,4.6vw,2.1rem)] leading-tight font-bold', color)}>
+      <span
+        className={cn(
+          'flex items-baseline gap-1.5 font-mono text-[clamp(1.35rem,4.6vw,2.1rem)] leading-tight font-bold',
+          color,
+        )}
+      >
         <span aria-hidden className="text-[0.55em]">
           {negative ? '▼' : signed > 0 ? '▲' : '•'}
         </span>
@@ -101,7 +106,8 @@ function Row({
 export function ResultsPanel({ model, direction }: { model: TradeModel; direction: Direction }) {
   const reduce = useReducedMotion()
   const { result: r, contract: c } = model
-  const price = (p: number | null) => (p === null ? '—' : c.quote32nds ? `${formatPrice(c, p)} · ${to32nds(p)}` : formatPrice(c, p))
+  const price = (p: number | null) =>
+    p === null ? '—' : c.quote32nds ? `${formatPrice(c, p)} · ${to32nds(p)}` : formatPrice(c, p)
   const common = { model, direction }
 
   const warnings: string[] = []
@@ -109,7 +115,9 @@ export function ResultsPanel({ model, direction }: { model: TradeModel; directio
   if (r.noStop) warnings.push('No stop: risk is unlimited. Futures losses can exceed your deposit.')
   if (r.warnings.includes('risk-exceeds-account')) warnings.push('A stop-out would lose more than your whole account.')
   if (r.warnings.includes('risk-over-budget') && r.maxContracts !== null)
-    warnings.push(`Over your risk budget: max ${r.maxContracts} contract${r.maxContracts === 1 ? '' : 's'} at this stop.`)
+    warnings.push(
+      `Over your risk budget: max ${r.maxContracts} contract${r.maxContracts === 1 ? '' : 's'} at this stop.`,
+    )
   if (model.target.wrongSide) warnings.push('Target is on the wrong side of entry. It is ignored.')
   if (model.stop.wrongSide) warnings.push('Stop is on the wrong side of entry. It is ignored.')
 
@@ -149,7 +157,10 @@ export function ResultsPanel({ model, direction }: { model: TradeModel; directio
       </div>
 
       {warnings.length > 0 && (
-        <ul className="flex flex-col gap-1 rounded-xl border border-cream/25 bg-bg/70 px-3 py-2 text-xs text-cream" role="status">
+        <ul
+          className="flex flex-col gap-1 rounded-xl border border-cream/25 bg-bg/70 px-3 py-2 text-xs text-cream"
+          role="status"
+        >
           {warnings.map((w) => (
             <li key={w}>⚠ {w}</li>
           ))}
@@ -163,7 +174,11 @@ export function ResultsPanel({ model, direction }: { model: TradeModel; directio
           label="Ticks to target / stop"
           value={
             <>
-              <span className="text-profit">+{formatInt(r.targetTicks)}</span> / <span className="text-loss">{MINUS}{formatInt(r.stopTicks)}</span>
+              <span className="text-profit">+{formatInt(r.targetTicks)}</span> /{' '}
+              <span className="text-loss">
+                {MINUS}
+                {formatInt(r.stopTicks)}
+              </span>
               <span className="ml-1 text-cream-dim">@ {formatTickValue(r.tickValue)}</span>
             </>
           }
@@ -183,17 +198,30 @@ export function ResultsPanel({ model, direction }: { model: TradeModel; directio
         )}
         <Row label="Breakeven exit (fees)" value={price(r.breakevenPrice)} k="breakevenPrice" {...common} />
         <Row label="Notional" value={formatMoney(r.notional, { sign: false })} k="notional" {...common} />
-        <Row label="$ per 1.00 move" value={formatMoney(r.dollarPerPointPosition, { sign: false })} k="perPoint" {...common} />
+        <Row
+          label="$ per 1.00 move"
+          value={formatMoney(r.dollarPerPointPosition, { sign: false })}
+          k="perPoint"
+          {...common}
+        />
         <Row
           label="Account at risk"
-          value={r.noStop ? 'unlimited' : model.account ? `${formatPct(r.riskPctOfAccount, 2)} (${formatLoss(r.netLoss)})` : 'set account'}
+          value={
+            r.noStop
+              ? 'unlimited'
+              : model.account
+                ? `${formatPct(r.riskPctOfAccount, 2)} (${formatLoss(r.netLoss)})`
+                : 'set account'
+          }
           tone={model.account ? undefined : 'muted'}
           k="riskPct"
           {...common}
         />
         <Row
           label="Max contracts for risk %"
-          value={r.maxContracts === null ? (r.noStop ? 'needs a stop' : 'set account + risk') : formatInt(r.maxContracts)}
+          value={
+            r.maxContracts === null ? (r.noStop ? 'needs a stop' : 'set account + risk') : formatInt(r.maxContracts)
+          }
           tone={r.maxContracts === null ? 'muted' : undefined}
           k="maxContracts"
           {...common}

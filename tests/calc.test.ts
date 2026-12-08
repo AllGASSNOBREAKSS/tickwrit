@@ -63,9 +63,16 @@ describe('brief hand-checked cases', () => {
 
 describe('core formulas', () => {
   const r = trade({
-    contract: C('MNQ'), direction: 'long', entry: 21500, contracts: 3,
-    targetPoints: 40, stopPoints: 20, feePerContract: 1.24,
-    accountSize: 10_000, riskPct: 0.01, winRate: 0.5,
+    contract: C('MNQ'),
+    direction: 'long',
+    entry: 21500,
+    contracts: 3,
+    targetPoints: 40,
+    stopPoints: 20,
+    feePerContract: 1.24,
+    accountSize: 10_000,
+    riskPct: 0.01,
+    winRate: 0.5,
   })
 
   it('point and tick values', () => {
@@ -133,7 +140,14 @@ describe('short positions', () => {
   })
 
   it('breakeven price is below entry', () => {
-    const r = trade({ contract: C('ES'), direction: 'short', entry: 6000, targetPoints: 10, stopPoints: 5, feePerContract: 12.5 })
+    const r = trade({
+      contract: C('ES'),
+      direction: 'short',
+      entry: 6000,
+      targetPoints: 10,
+      stopPoints: 5,
+      feePerContract: 12.5,
+    })
     expect(r.breakevenPrice).toBe(5999.75)
   })
 
@@ -159,13 +173,26 @@ describe('edge cases', () => {
   })
 
   it('NaN inputs are treated as empty', () => {
-    const r = trade({ contract: C('NQ'), entry: Number.NaN, contracts: Number.NaN, targetPoints: Number.NaN, stopPoints: Number.NaN })
+    const r = trade({
+      contract: C('NQ'),
+      entry: Number.NaN,
+      contracts: Number.NaN,
+      targetPoints: Number.NaN,
+      stopPoints: Number.NaN,
+    })
     expect(r.netWin).toBe(0)
     expect(Number.isNaN(r.notional)).toBe(false)
   })
 
   it('stop = 0 → no-stop warning, R:R = ∞, risk unlimited', () => {
-    const r = trade({ contract: C('MES'), targetPoints: 10, stopPoints: 0, accountSize: 5000, riskPct: 0.01, winRate: 0.6 })
+    const r = trade({
+      contract: C('MES'),
+      targetPoints: 10,
+      stopPoints: 0,
+      accountSize: 5000,
+      riskPct: 0.01,
+      winRate: 0.6,
+    })
     expect(r.noStop).toBe(true)
     expect(r.warnings).toContain('no-stop')
     expect(r.plannedRR).toBe(Infinity)
@@ -193,7 +220,13 @@ describe('edge cases', () => {
   })
 
   it('huge contract counts stay exact', () => {
-    const r = trade({ contract: C('MNQ'), contracts: 1_000_000, targetPoints: 40, stopPoints: 20, feePerContract: 1.24 })
+    const r = trade({
+      contract: C('MNQ'),
+      contracts: 1_000_000,
+      targetPoints: 40,
+      stopPoints: 20,
+      feePerContract: 1.24,
+    })
     expect(r.netWin).toBe(78_760_000)
     expect(r.netLoss).toBe(41_240_000)
   })
@@ -208,7 +241,9 @@ describe('edge cases', () => {
     // 6E 7 ticks × $6.25 = $43.75
     expect(trade({ contract: C('6E'), targetPoints: 0.00035, stopPoints: 0.0001 }).netWin).toBe(43.75)
     // 3 × MNQ fees of 1.24: 3.72 exactly, not 3.7199999
-    expect(trade({ contract: C('MNQ'), contracts: 3, targetPoints: 1, stopPoints: 1, feePerContract: 1.24 }).fees).toBe(3.72)
+    expect(trade({ contract: C('MNQ'), contracts: 3, targetPoints: 1, stopPoints: 1, feePerContract: 1.24 }).fees).toBe(
+      3.72,
+    )
     // ZN half-32nd ticks
     expect(trade({ contract: C('ZN'), targetPoints: 0.5, stopPoints: 0.25 }).netWin).toBe(500)
     expect(trade({ contract: C('ZN'), targetPoints: 0.015625, stopPoints: 0.015625 }).netWin).toBe(15.63)
@@ -237,11 +272,25 @@ describe('tick snapping and distance modes', () => {
   })
 
   it('points mode snaps to nearest tick and reports it', () => {
-    const d = toDistance({ mode: 'points', value: 10.1, contract: C('NQ'), entry: 21500, direction: 'long', side: 'target' })
+    const d = toDistance({
+      mode: 'points',
+      value: 10.1,
+      contract: C('NQ'),
+      entry: 21500,
+      direction: 'long',
+      side: 'target',
+    })
     expect(d.points).toBe(10)
     expect(d.ticks).toBe(40)
     expect(d.snapped).toBe(true)
-    const ok = toDistance({ mode: 'points', value: 10.25, contract: C('NQ'), entry: 21500, direction: 'long', side: 'target' })
+    const ok = toDistance({
+      mode: 'points',
+      value: 10.25,
+      contract: C('NQ'),
+      entry: 21500,
+      direction: 'long',
+      side: 'target',
+    })
     expect(ok.snapped).toBe(false)
   })
 
@@ -266,7 +315,14 @@ describe('tick snapping and distance modes', () => {
   })
 
   it('empty value → zero distance', () => {
-    const d = toDistance({ mode: 'points', value: Number.NaN, contract: C('NQ'), entry: 1, direction: 'long', side: 'stop' })
+    const d = toDistance({
+      mode: 'points',
+      value: Number.NaN,
+      contract: C('NQ'),
+      entry: 1,
+      direction: 'long',
+      side: 'stop',
+    })
     expect(d.points).toBe(0)
   })
 
@@ -326,8 +382,13 @@ describe('size equivalents', () => {
 
 describe('price ladder', () => {
   const base = {
-    contract: C('MNQ'), direction: 'long' as const, entry: 21500, contracts: 3,
-    stopPoints: 20, targetPoints: 40, feePerContract: 1.24,
+    contract: C('MNQ'),
+    direction: 'long' as const,
+    entry: 21500,
+    contracts: 3,
+    stopPoints: 20,
+    targetPoints: 40,
+    feePerContract: 1.24,
   }
   it('runs −3R..+3R in 0.5R steps (13 rows), top row first', () => {
     const rows = priceLadder(base)
@@ -424,9 +485,35 @@ describe('misc helpers', () => {
   })
   it('snapPrice handles NaN', () => expect(snapPrice(Number.NaN, 0.25)).toBe(0))
   it('price mode with no entry is empty', () => {
-    expect(toDistance({ mode: 'price', value: 10, contract: C('NQ'), entry: Number.NaN, direction: 'long', side: 'target' }).points).toBe(0)
+    expect(
+      toDistance({ mode: 'price', value: 10, contract: C('NQ'), entry: Number.NaN, direction: 'long', side: 'target' })
+        .points,
+    ).toBe(0)
   })
   it('ladder refuses absurd step counts', () => {
-    expect(priceLadder({ contract: C('NQ'), direction: 'long', entry: 1, contracts: 1, stopPoints: 1, targetPoints: 1, feePerContract: 0, step: 0.001, maxR: 3 })).toEqual([])
+    expect(
+      priceLadder({
+        contract: C('NQ'),
+        direction: 'long',
+        entry: 1,
+        contracts: 1,
+        stopPoints: 1,
+        targetPoints: 1,
+        feePerContract: 0,
+        step: 0.001,
+        maxR: 3,
+      }),
+    ).toEqual([])
+  })
+})
+
+describe('instrument search', () => {
+  it('finds by ticker, name and multi-word queries', async () => {
+    const { searchContracts } = await import('@/lib/search')
+    expect(searchContracts('mnq')[0]?.id).toBe('MNQ')
+    expect(searchContracts('gold').map((c) => c.id)).toEqual(['GC', 'MGC', '1OZ'])
+    expect(searchContracts('silver micro').map((c) => c.id)).toEqual(['SIL'])
+    expect(searchContracts('').length).toBe(30)
+    expect(searchContracts('zzz')).toEqual([])
   })
 })

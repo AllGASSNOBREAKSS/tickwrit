@@ -20,7 +20,14 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: 'pr
   return (
     <div className="rounded-xl border border-line bg-bg/60 px-3 py-2.5">
       <div className="eyebrow">{label}</div>
-      <div className={cn('num mt-0.5 text-lg', tone === 'profit' ? 'text-profit' : tone === 'loss' ? 'text-loss' : 'text-cream')}>{value}</div>
+      <div
+        className={cn(
+          'num mt-0.5 text-lg',
+          tone === 'profit' ? 'text-profit' : tone === 'loss' ? 'text-loss' : 'text-cream',
+        )}
+      >
+        {value}
+      </div>
     </div>
   )
 }
@@ -76,14 +83,20 @@ export function SessionSim({ model }: { model: TradeModel }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-xs text-cream-dim">
-        {RUNS.toLocaleString()} seeded Monte Carlo runs using this trade's net win ({formatMoney(r.netWin)}) and net loss (
-        {formatLoss(r.netLoss)}). Every trade hits target or stop; no partials, no slippage.
+        {RUNS.toLocaleString()} seeded Monte Carlo runs using this trade's net win ({formatMoney(r.netWin)}) and net
+        loss ({formatLoss(r.netLoss)}). Every trade hits target or stop; no partials, no slippage.
       </p>
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-5">
         <NumberField label="Trades / day" value={tpd} onChange={setTpd} step={1} min={1} decimals={0} />
         <NumberField label="Days" value={days} onChange={setDays} step={1} min={1} decimals={0} />
         <NumberField label="Win rate" value={wr} onChange={setWr} step={1} min={0} decimals={0} suffix="%" />
-        <NumberField label="Seed" value={String(seed)} onChange={(v) => setSeed(Number(v) || 0)} step={1} decimals={0} />
+        <NumberField
+          label="Seed"
+          value={String(seed)}
+          onChange={(v) => setSeed(Number(v) || 0)}
+          step={1}
+          decimals={0}
+        />
         <button
           type="button"
           onClick={run}
@@ -109,16 +122,39 @@ export function SessionSim({ model }: { model: TradeModel }) {
         {result ? (
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <Stat label="Chance green" value={formatPct(result.chanceGreen)} tone={result.chanceGreen >= 0.5 ? 'profit' : 'loss'} />
-              <Stat label="Median end" value={formatMoney(result.medianFinal)} tone={result.medianFinal >= 0 ? 'profit' : 'loss'} />
+              <Stat
+                label="Chance green"
+                value={formatPct(result.chanceGreen)}
+                tone={result.chanceGreen >= 0.5 ? 'profit' : 'loss'}
+              />
+              <Stat
+                label="Median end"
+                value={formatMoney(result.medianFinal)}
+                tone={result.medianFinal >= 0 ? 'profit' : 'loss'}
+              />
               <Stat label="Max DD (median)" value={formatLoss(result.drawdownMedian)} tone="loss" />
               <Stat label="Max DD (95th)" value={formatLoss(result.drawdown95)} tone="loss" />
-              <Stat label="Losing streak" value={`${result.losingStreakMedian} med · ${result.losingStreakWorst} worst`} />
+              <Stat
+                label="Losing streak"
+                value={`${result.losingStreakMedian} med · ${result.losingStreakWorst} worst`}
+              />
             </div>
             <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
               <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} accessibilityLayer>
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: 'var(--cream-dim)', fontSize: 11 }} label={{ value: 'day', position: 'insideBottomRight', fill: 'var(--cream-dim)', fontSize: 11 }} />
-                <YAxis tickLine={false} axisLine={false} width={80} tick={{ fill: 'var(--cream-dim)', fontSize: 11 }} tickFormatter={(v: number) => formatMoney(v).replace('.00', '')} />
+                <XAxis
+                  dataKey="day"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: 'var(--cream-dim)', fontSize: 11 }}
+                  label={{ value: 'day', position: 'insideBottomRight', fill: 'var(--cream-dim)', fontSize: 11 }}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  width={80}
+                  tick={{ fill: 'var(--cream-dim)', fontSize: 11 }}
+                  tickFormatter={(v: number) => formatMoney(v).replace('.00', '')}
+                />
                 <ReferenceLine y={0} stroke="var(--cream)" strokeOpacity={0.3} />
                 <ChartTooltip
                   content={({ active, payload }) => {
@@ -139,7 +175,8 @@ export function SessionSim({ model }: { model: TradeModel }) {
               </ComposedChart>
             </ChartContainer>
             <p className="text-[11px] text-cream-dim">
-              Shaded band: 5th–95th percentile of cumulative P&L across runs. Line: median. {result.trades.toLocaleString()} trades per run.
+              Shaded band: 5th–95th percentile of cumulative P&L across runs. Line: median.{' '}
+              {result.trades.toLocaleString()} trades per run.
             </p>
           </div>
         ) : (

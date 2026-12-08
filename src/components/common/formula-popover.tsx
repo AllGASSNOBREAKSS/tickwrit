@@ -8,7 +8,15 @@ import type { Formula } from '@/lib/explain'
  * An ⓘ button that opens a small popover showing how a number was computed.
  * Opens on click/tap or keyboard, and on hover for pointer devices.
  */
-export function FormulaPopover({ title, formula, children }: { title: string; formula: Formula; children?: ReactNode }) {
+export function FormulaPopover({
+  title,
+  formula,
+  children,
+}: {
+  title: string
+  formula: Formula
+  children?: ReactNode
+}) {
   const [open, setOpen] = useState(false)
   const hoverTimer = useRef<number | undefined>(undefined)
   const pinned = useRef(false)
@@ -30,7 +38,11 @@ export function FormulaPopover({ title, formula, children }: { title: string; fo
         if (!o) pinned.current = false
       }}
     >
-      <span className="inline-flex items-center gap-1" onPointerEnter={(e) => e.pointerType === 'mouse' && enter()} onPointerLeave={(e) => e.pointerType === 'mouse' && leave()}>
+      <span
+        className="inline-flex items-center gap-1"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && enter()}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && leave()}
+      >
         {children}
         <PopoverTrigger
           aria-label={`How ${title} is calculated`}

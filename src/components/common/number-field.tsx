@@ -85,7 +85,7 @@ export function NumberField({
           placeholder={placeholder}
           aria-describedby={[hint ? hintId : '', warning ? warnId : ''].filter(Boolean).join(' ') || undefined}
           aria-invalid={warning ? true : undefined}
-          onChange={(e) => onChange(e.target.value.replace(/[^\d.\-]/g, ''))}
+          onChange={(e) => onChange(e.target.value.replace(/[^\d.-]/g, ''))}
           onKeyDown={(e) => {
             if (e.key === 'ArrowUp') {
               e.preventDefault()

@@ -122,7 +122,9 @@ export function explain(key: ExplainKey, m: TradeModel, direction: Direction): F
     case 'riskPct':
       return {
         what: 'Net loss at your stop as a share of your account.',
-        lines: m.account ? [`${$(r.netLoss)} ÷ ${$(m.account)} = ${formatPct(r.riskPctOfAccount, 2)}`] : ['Set an account size.'],
+        lines: m.account
+          ? [`${$(r.netLoss)} ÷ ${$(m.account)} = ${formatPct(r.riskPctOfAccount, 2)}`]
+          : ['Set an account size.'],
       }
     case 'maxContracts':
       return {
@@ -149,7 +151,9 @@ export function explain(key: ExplainKey, m: TradeModel, direction: Direction): F
     case 'breakevenPrice':
       return {
         what: 'Where you must exit to cover round-turn fees exactly.',
-        lines: [`${px(m.entry)} ${direction === 'long' ? '+' : MINUS} ${$(r.fees)} ÷ ${$(r.dollarPerPointPosition)} = ${px(r.breakevenPrice)}`],
+        lines: [
+          `${px(m.entry)} ${direction === 'long' ? '+' : MINUS} ${$(r.fees)} ÷ ${$(r.dollarPerPointPosition)} = ${px(r.breakevenPrice)}`,
+        ],
       }
   }
 }

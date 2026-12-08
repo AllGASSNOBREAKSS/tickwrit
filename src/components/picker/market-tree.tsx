@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { File, Folder, Tree, type TreeViewElement } from '@/components/ui/file-tree'
 import { ASSET_CLASS_ORDER, CONTRACTS } from '@/data/contracts'
 import { cn } from '@/lib/utils'
@@ -26,9 +25,17 @@ function buildTree(): TreeViewElement[] {
   })
 }
 
+const ELEMENTS = buildTree()
+
 const TickIcon = ({ active }: { active: boolean }) => (
   <svg viewBox="0 0 12 12" className="size-3 shrink-0" aria-hidden>
-    <path d="M2 3h8M2 6h5M2 9h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity={active ? 1 : 0.6} />
+    <path
+      d="M2 3h8M2 6h5M2 9h8"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      opacity={active ? 1 : 0.6}
+    />
   </svg>
 )
 
@@ -37,22 +44,32 @@ const TickIcon = ({ active }: { active: boolean }) => (
  * where folders are asset classes/families and "files" are contracts.
  */
 export function MarketTree({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
-  const elements = useMemo(buildTree, [])
-
   return (
     <nav aria-label="Markets">
       <Tree
         // initialSelectedId drives auto-expansion of the selected contract's folders
         initialSelectedId={selectedId}
-        elements={elements}
+        elements={ELEMENTS}
         indicator
         sort="none"
         className="max-h-[340px] overflow-hidden lg:max-h-[380px]"
       >
-        {elements.map((ac) => (
-          <Folder key={ac.id} value={ac.id} element={ac.name} isSelect={false} className="w-full py-0.5 text-cream hover:text-cream">
+        {ELEMENTS.map((ac) => (
+          <Folder
+            key={ac.id}
+            value={ac.id}
+            element={ac.name}
+            isSelect={false}
+            className="w-full py-0.5 text-cream hover:text-cream"
+          >
             {ac.children?.map((fam) => (
-              <Folder key={fam.id} value={fam.id} element={fam.name} isSelect={false} className="w-full py-0.5 text-cream-dim hover:text-cream">
+              <Folder
+                key={fam.id}
+                value={fam.id}
+                element={fam.name}
+                isSelect={false}
+                className="w-full py-0.5 text-cream-dim hover:text-cream"
+              >
                 {fam.children?.map((leaf) => {
                   const active = leaf.id === selectedId
                   return (

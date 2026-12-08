@@ -11,12 +11,9 @@ describe('contract data', () => {
     expect(new Set(CONTRACTS.map((c) => c.id)).size).toBe(CONTRACTS.length)
   })
 
-  it.each(CONTRACTS.map((c) => [c.id, c] as const))(
-    '%s: tickValue === tickSize × multiplier',
-    (_id, c) => {
-      expect(Math.abs(c.tickValue - c.tickSize * c.multiplier)).toBeLessThan(1e-9)
-    },
-  )
+  it.each(CONTRACTS.map((c) => [c.id, c] as const))('%s: tickValue === tickSize × multiplier', (_id, c) => {
+    expect(Math.abs(c.tickValue - c.tickSize * c.multiplier)).toBeLessThan(1e-9)
+  })
 
   it.each(CONTRACTS.map((c) => [c.id, c] as const))('%s: has a CME source and verification date', (_id, c) => {
     expect(c.sourceUrl).toMatch(/^https:\/\/www\.cmegroup\.com\//)
@@ -55,16 +52,36 @@ describe('contract data', () => {
 
   describe('spec table (hand-checked against CME, 2026-12-08)', () => {
     const table: [string, number, number, number][] = [
-      ['NQ', 20, 0.25, 5], ['MNQ', 2, 0.25, 0.5], ['ES', 50, 0.25, 12.5], ['MES', 5, 0.25, 1.25],
-      ['YM', 5, 1, 5], ['MYM', 0.5, 1, 0.5], ['RTY', 50, 0.1, 5], ['M2K', 5, 0.1, 0.5],
-      ['GC', 100, 0.1, 10], ['MGC', 10, 0.1, 1], ['1OZ', 1, 0.25, 0.25],
-      ['SI', 5000, 0.005, 25], ['SIL', 1000, 0.005, 5], ['SIC', 100, 0.01, 1],
-      ['HG', 25000, 0.0005, 12.5], ['MHG', 2500, 0.0005, 1.25],
-      ['CL', 1000, 0.01, 10], ['QM', 500, 0.025, 12.5], ['MCL', 100, 0.01, 1],
-      ['NG', 10000, 0.001, 10], ['QG', 2500, 0.005, 12.5], ['MNG', 1000, 0.001, 1],
-      ['BTC', 5, 5, 25], ['MBT', 0.1, 5, 0.5], ['ETH', 50, 0.5, 25], ['MET', 0.1, 0.5, 0.05],
-      ['6E', 125000, 0.00005, 6.25], ['M6E', 12500, 0.0001, 1.25],
-      ['ZN', 1000, 0.015625, 15.625], ['ZB', 1000, 0.03125, 31.25],
+      ['NQ', 20, 0.25, 5],
+      ['MNQ', 2, 0.25, 0.5],
+      ['ES', 50, 0.25, 12.5],
+      ['MES', 5, 0.25, 1.25],
+      ['YM', 5, 1, 5],
+      ['MYM', 0.5, 1, 0.5],
+      ['RTY', 50, 0.1, 5],
+      ['M2K', 5, 0.1, 0.5],
+      ['GC', 100, 0.1, 10],
+      ['MGC', 10, 0.1, 1],
+      ['1OZ', 1, 0.25, 0.25],
+      ['SI', 5000, 0.005, 25],
+      ['SIL', 1000, 0.005, 5],
+      ['SIC', 100, 0.01, 1],
+      ['HG', 25000, 0.0005, 12.5],
+      ['MHG', 2500, 0.0005, 1.25],
+      ['CL', 1000, 0.01, 10],
+      ['QM', 500, 0.025, 12.5],
+      ['MCL', 100, 0.01, 1],
+      ['NG', 10000, 0.001, 10],
+      ['QG', 2500, 0.005, 12.5],
+      ['MNG', 1000, 0.001, 1],
+      ['BTC', 5, 5, 25],
+      ['MBT', 0.1, 5, 0.5],
+      ['ETH', 50, 0.5, 25],
+      ['MET', 0.1, 0.5, 0.05],
+      ['6E', 125000, 0.00005, 6.25],
+      ['M6E', 12500, 0.0001, 1.25],
+      ['ZN', 1000, 0.015625, 15.625],
+      ['ZB', 1000, 0.03125, 31.25],
     ]
     it('covers every contract', () => {
       expect(table.map((r) => r[0]).sort()).toEqual(CONTRACTS.map((c) => c.id).sort())

@@ -41,10 +41,12 @@ export function TradeBuilder({
 
   const warn = (side: Side, d: DistanceResult, raw: string) => {
     const above = (state.direction === 'long') === (side === 'target')
-    if (d.wrongSide) return `${side === 'target' ? 'Target' : 'Stop'} must be ${above ? 'above' : 'below'} entry for a ${state.direction}.`
+    if (d.wrongSide)
+      return `${side === 'target' ? 'Target' : 'Stop'} must be ${above ? 'above' : 'below'} entry for a ${state.direction}.`
     if (d.snapped)
       return `Snapped to the nearest tick: ${formatQty(d.points, c.priceDecimals)} pts (${formatInt(d.ticks)} ticks).`
-    if (side === 'stop' && d.points === 0) return raw.trim() === '' || Number(raw) === 0 ? 'No stop: risk is unlimited.' : null
+    if (side === 'stop' && d.points === 0)
+      return raw.trim() === '' || Number(raw) === 0 ? 'No stop: risk is unlimited.' : null
     return null
   }
 
@@ -93,7 +95,9 @@ export function TradeBuilder({
                 aria-pressed={model.n === q}
                 className={cn(
                   'num min-w-9 rounded-lg border px-2 py-0.5 text-xs transition-colors',
-                  model.n === q ? 'border-cream bg-cream text-bg' : 'border-line text-cream-dim hover:border-cream/40 hover:text-cream',
+                  model.n === q
+                    ? 'border-cream bg-cream text-bg'
+                    : 'border-line text-cream-dim hover:border-cream/40 hover:text-cream',
                 )}
               >
                 {q}
@@ -121,7 +125,10 @@ export function TradeBuilder({
         <NumberField
           label={
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="text-profit">▲</span> Target
+              <span aria-hidden className="text-profit">
+                ▲
+              </span>{' '}
+              Target
               {state.preset !== null && fixedSide === 'target' && <Lock className="size-3" aria-label="fixed" />}
             </span>
           }
@@ -136,7 +143,10 @@ export function TradeBuilder({
         <NumberField
           label={
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="text-loss">▼</span> Stop
+              <span aria-hidden className="text-loss">
+                ▼
+              </span>{' '}
+              Stop
               {state.preset !== null && fixedSide === 'stop' && <Lock className="size-3" aria-label="fixed" />}
             </span>
           }
@@ -159,7 +169,11 @@ export function TradeBuilder({
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-cream-dim transition-colors hover:text-cream"
             aria-label={`Fixed side: ${fixedSide}. Click to fix the ${fixedSide === 'stop' ? 'target' : 'stop'} instead.`}
           >
-            {state.preset === null ? <Unlock className="size-3" aria-hidden /> : <Lock className="size-3" aria-hidden />}
+            {state.preset === null ? (
+              <Unlock className="size-3" aria-hidden />
+            ) : (
+              <Lock className="size-3" aria-hidden />
+            )}
             Fixed: <span className="text-cream">{fixedSide === 'stop' ? 'Stop' : 'Target'}</span>
           </button>
         </div>

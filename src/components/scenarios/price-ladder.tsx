@@ -29,11 +29,19 @@ export function PriceLadder({ model, direction }: { model: TradeModel; direction
   )
 
   if (rows.length === 0) {
-    return <p className="py-8 text-center text-sm text-cream-dim">Set an entry, contracts and a stop (or target) to see the ladder.</p>
+    return (
+      <p className="py-8 text-center text-sm text-cream-dim">
+        Set an entry, contracts and a stop (or target) to see the ladder.
+      </p>
+    )
   }
 
-  const unitLabel = model.result.noStop ? '1R = target distance (no stop set)' : `1R = ${formatQty(model.stop.points, c.priceDecimals)} pts`
-  const chartRows = [...rows].reverse().map((r) => ({ ...r, label: `${r.r > 0 ? '+' : r.r < 0 ? MINUS : ''}${Math.abs(r.r)}R` }))
+  const unitLabel = model.result.noStop
+    ? '1R = target distance (no stop set)'
+    : `1R = ${formatQty(model.stop.points, c.priceDecimals)} pts`
+  const chartRows = [...rows]
+    .reverse()
+    .map((r) => ({ ...r, label: `${r.r > 0 ? '+' : r.r < 0 ? MINUS : ''}${Math.abs(r.r)}R` }))
 
   return (
     <div className="flex flex-col gap-4">
@@ -62,9 +70,15 @@ export function PriceLadder({ model, direction }: { model: TradeModel; direction
             <caption className="sr-only">Price ladder: net profit and loss at each R multiple</caption>
             <thead className="sticky top-0 bg-surface-2 text-left">
               <tr className="eyebrow">
-                <th scope="col" className="px-3 py-2 font-normal">R</th>
-                <th scope="col" className="px-3 py-2 font-normal">Price</th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">Net P&L</th>
+                <th scope="col" className="px-3 py-2 font-normal">
+                  R
+                </th>
+                <th scope="col" className="px-3 py-2 font-normal">
+                  Price
+                </th>
+                <th scope="col" className="px-3 py-2 text-right font-normal">
+                  Net P&L
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -83,8 +97,15 @@ export function PriceLadder({ model, direction }: { model: TradeModel; direction
                     {r.isBreakeven && <span className="ml-1 text-[10px] text-cream">≈ breakeven</span>}
                   </td>
                   <td className="px-3 py-1.5 text-cream">{formatPrice(c, r.price)}</td>
-                  <td className={cn('px-3 py-1.5 text-right', r.pnl > 0 ? 'text-profit' : r.pnl < 0 ? 'text-loss' : 'text-cream')}>
-                    <span aria-hidden className="mr-1 text-[10px]">{arrowFor(r.pnl)}</span>
+                  <td
+                    className={cn(
+                      'px-3 py-1.5 text-right',
+                      r.pnl > 0 ? 'text-profit' : r.pnl < 0 ? 'text-loss' : 'text-cream',
+                    )}
+                  >
+                    <span aria-hidden className="mr-1 text-[10px]">
+                      {arrowFor(r.pnl)}
+                    </span>
                     {formatMoney(r.pnl)}
                   </td>
                 </tr>
@@ -95,7 +116,13 @@ export function PriceLadder({ model, direction }: { model: TradeModel; direction
 
         <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full lg:h-[420px]">
           <BarChart data={chartRows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} accessibilityLayer>
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--cream-dim)', fontSize: 11 }} interval="preserveStartEnd" />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: 'var(--cream-dim)', fontSize: 11 }}
+              interval="preserveStartEnd"
+            />
             <YAxis
               tickLine={false}
               axisLine={false}
@@ -123,7 +150,11 @@ export function PriceLadder({ model, direction }: { model: TradeModel; direction
             />
             <Bar dataKey="pnl" radius={3} isAnimationActive={false}>
               {chartRows.map((r) => (
-                <Cell key={r.r} fill={r.pnl >= 0 ? 'var(--profit)' : 'var(--loss)'} fillOpacity={r.isBreakeven ? 1 : 0.75} />
+                <Cell
+                  key={r.r}
+                  fill={r.pnl >= 0 ? 'var(--profit)' : 'var(--loss)'}
+                  fillOpacity={r.isBreakeven ? 1 : 0.75}
+                />
               ))}
             </Bar>
           </BarChart>

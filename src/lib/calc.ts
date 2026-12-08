@@ -269,12 +269,7 @@ export function computeTrade(input: TradeInput): TradeResult {
 // ── R:R presets ──────────────────────────────────────────────────────────────
 
 /** Given a fixed side and a ratio (target:stop), return the other side snapped to ticks. */
-export function applyRatio(args: {
-  ratio: number
-  fixed: Side
-  fixedPoints: number
-  tickSize: number
-}): number {
+export function applyRatio(args: { ratio: number; fixed: Side; fixedPoints: number; tickSize: number }): number {
   const { ratio, fixed, fixedPoints, tickSize } = args
   if (!isNum(ratio) || ratio <= 0 || !isNum(fixedPoints) || fixedPoints <= 0) return 0
   const other = fixed === 'stop' ? D(fixedPoints).times(ratio) : D(fixedPoints).dividedBy(ratio)

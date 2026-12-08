@@ -4,9 +4,21 @@ import { formatLoss, formatMoney, formatPct, formatQty, formatTickValue } from '
 import { cn } from '@/lib/utils'
 
 /** The same trade (same contracts, same distances) on every size of the family. */
-export function SizeCompare({ model, direction, fees }: { model: TradeModel; direction: Direction; fees: Record<string, number> }) {
+export function SizeCompare({
+  model,
+  direction,
+  fees,
+}: {
+  model: TradeModel
+  direction: Direction
+  fees: Record<string, number>
+}) {
   if (model.family.length < 2) {
-    return <p className="py-8 text-center text-sm text-cream-dim">{model.contract.family} lists one size at CME, so there is nothing to compare.</p>
+    return (
+      <p className="py-8 text-center text-sm text-cream-dim">
+        {model.contract.family} lists one size at CME, so there is nothing to compare.
+      </p>
+    )
   }
   const cols = model.family.map((c) => {
     const fee = fees[c.size] ?? DEFAULT_FEES[c.size]
@@ -23,12 +35,24 @@ export function SizeCompare({ model, direction, fees }: { model: TradeModel; dir
     })
     return { c, r, fee }
   })
-  const rows: { label: string; get: (x: (typeof cols)[number]) => string; tone?: (x: (typeof cols)[number]) => string }[] = [
+  const rows: {
+    label: string
+    get: (x: (typeof cols)[number]) => string
+    tone?: (x: (typeof cols)[number]) => string
+  }[] = [
     { label: 'Tick value', get: (x) => formatTickValue(x.c.tickValue) },
     { label: '$ per 1.00 (position)', get: (x) => formatMoney(x.r.dollarPerPointPosition, { sign: false }) },
     { label: 'Round-turn fees', get: (x) => formatMoney(x.r.fees, { sign: false }) },
-    { label: '▲ If target hits', get: (x) => formatMoney(x.r.netWin), tone: (x) => (x.r.netWin >= 0 ? 'text-profit' : 'text-loss') },
-    { label: '▼ If stop hits', get: (x) => (x.r.noStop ? 'unlimited' : formatLoss(x.r.netLoss)), tone: () => 'text-loss' },
+    {
+      label: '▲ If target hits',
+      get: (x) => formatMoney(x.r.netWin),
+      tone: (x) => (x.r.netWin >= 0 ? 'text-profit' : 'text-loss'),
+    },
+    {
+      label: '▼ If stop hits',
+      get: (x) => (x.r.noStop ? 'unlimited' : formatLoss(x.r.netLoss)),
+      tone: () => 'text-loss',
+    },
     { label: 'Breakeven win rate', get: (x) => formatPct(x.r.breakevenWinRate) },
     { label: 'Notional', get: (x) => formatMoney(x.r.notional, { sign: false }) },
     { label: 'Max contracts (risk %)', get: (x) => (x.r.maxContracts === null ? '—' : String(x.r.maxContracts)) },
@@ -36,7 +60,8 @@ export function SizeCompare({ model, direction, fees }: { model: TradeModel; dir
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xs text-cream-dim">
-        {model.n} contract{model.n === 1 ? '' : 's'} of each size, same entry, target and stop. Fees use your saved value for each size class.
+        {model.n} contract{model.n === 1 ? '' : 's'} of each size, same entry, target and stop. Fees use your saved
+        value for each size class.
       </p>
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[420px] text-sm">
@@ -47,7 +72,14 @@ export function SizeCompare({ model, direction, fees }: { model: TradeModel; dir
                 Same trade on
               </th>
               {cols.map((x) => (
-                <th key={x.c.id} scope="col" className={cn('px-3 py-2 text-right font-display text-base', x.c.id === model.contract.id ? 'text-cream' : 'text-cream-dim')}>
+                <th
+                  key={x.c.id}
+                  scope="col"
+                  className={cn(
+                    'px-3 py-2 text-right font-display text-base',
+                    x.c.id === model.contract.id ? 'text-cream' : 'text-cream-dim',
+                  )}
+                >
                   {x.c.id}
                   <div className="font-mono text-[10px] tracking-normal text-cream-dim">
                     {x.c.sizeLabel} · ×{formatQty(x.c.ratioToStandard)}

@@ -17,7 +17,11 @@ export function DirectionToggle({ value, onChange }: { value: Direction; onChang
     { v: 'short', label: 'SHORT', glyph: '▼' },
   ]
   return (
-    <div role="radiogroup" aria-label="Direction" className="relative grid grid-cols-2 rounded-xl border border-line bg-bg/60 p-1">
+    <div
+      role="radiogroup"
+      aria-label="Direction"
+      className="relative grid grid-cols-2 rounded-xl border border-line bg-bg/60 p-1"
+    >
       {opts.map((o) => {
         const active = value === o.v
         return (

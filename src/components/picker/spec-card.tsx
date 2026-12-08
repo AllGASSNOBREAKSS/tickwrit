@@ -32,7 +32,9 @@ export function SpecCard({ contract: c }: { contract: Contract }) {
         ))}
       </dl>
       <p className="mt-2.5 text-[11px] leading-relaxed text-cream-dim">{c.sessionNote}</p>
-      {c.verificationNote && <p className="mt-1 text-[11px] leading-relaxed text-cream-dim">Note: {c.verificationNote}</p>}
+      {c.verificationNote && (
+        <p className="mt-1 text-[11px] leading-relaxed text-cream-dim">Note: {c.verificationNote}</p>
+      )}
       <a
         href={c.sourceUrl}
         target="_blank"

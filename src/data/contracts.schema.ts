@@ -28,7 +28,7 @@ export const ContractSchema = z
     /** A rough reference price. NOT live. The user edits it. */
     referencePrice: z.number().positive(),
     /** Quote in 32nds of a point (Treasuries). */
-    quote32nds: z.boolean().default(false),
+    quote32nds: z.boolean().optional(),
     sourceUrl: z.url().startsWith('https://www.cmegroup.com/'),
     /** Optional second CME source (rulebook chapter, FAQ, fact card) used during verification. */
     secondarySourceUrl: z.url().startsWith('https://www.cmegroup.com/').optional(),

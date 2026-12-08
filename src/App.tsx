@@ -6,17 +6,22 @@ import { TradeBuilder } from '@/components/builder/trade-builder'
 import ScrambleIn from '@/components/fancy/text/scramble-in'
 import { PickerPanel } from '@/components/picker/picker-panel'
 import { ResultsPanel } from '@/components/results/results-panel'
-import { Dither } from '@/components/ui/dither'
 import { DATA_VERIFIED_ON } from '@/data/contracts'
 import { useTrade } from '@/hooks/use-trade'
 
 const ScenariosPanel = lazy(() => import('@/components/scenarios/scenarios-panel'))
+// Decorative WebGL background: loaded after first paint so it never blocks the calculator.
+const Dither = lazy(() => import('@/components/ui/dither').then((m) => ({ default: m.Dither })))
 
 export const REPO_URL = 'https://github.com/AllGASSNOBREAKSS/tickwrit'
 
 const rise = {
   hidden: { opacity: 0, y: 14 },
-  show: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, type: 'spring' as const, stiffness: 260, damping: 30 } }),
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.06, type: 'spring' as const, stiffness: 260, damping: 30 },
+  }),
 }
 
 export default function App() {
@@ -36,20 +41,25 @@ export default function App() {
   return (
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-bg">
-        <Dither
-          pattern="horizon"
-          colors={['#0A0A0A', '#1d1b17']}
-          intensity={0.35}
-          speed={reduce ? 0 : 0.3}
-          fps={24}
-          interactive={!reduce}
-          className="opacity-90"
-        />
+        <Suspense fallback={null}>
+          <Dither
+            pattern="horizon"
+            colors={['#0A0A0A', '#1d1b17']}
+            intensity={0.35}
+            speed={reduce ? 0 : 0.3}
+            fps={24}
+            interactive={!reduce}
+            className="opacity-90"
+          />
+        </Suspense>
       </div>
 
       <AnimatePresence>{booting && <BootScreen key="boot" onDone={endBoot} />}</AnimatePresence>
 
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-cream focus:px-3 focus:py-2 focus:text-bg">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-cream focus:px-3 focus:py-2 focus:text-bg"
+      >
         Skip to calculator
       </a>
 
@@ -59,7 +69,11 @@ export default function App() {
             <LogoMark />
             <div>
               <h1 className="font-display text-2xl leading-none tracking-[0.18em] text-cream">
-                {booting || reduce ? 'TICKWRIT' : <ScrambleIn text="TICKWRIT" scrambleSpeed={28} scrambledLetterCount={3} />}
+                {booting || reduce ? (
+                  'TICKWRIT'
+                ) : (
+                  <ScrambleIn text="TICKWRIT" scrambleSpeed={28} scrambledLetterCount={3} />
+                )}
               </h1>
               <p className="mt-1 text-xs text-cream-dim">Know the cost of every tick before you take it.</p>
             </div>
@@ -100,7 +114,12 @@ export default function App() {
           </p>
           <p className="num flex gap-3">
             <span>Contract data verified {DATA_VERIFIED_ON}</span>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="text-cream underline decoration-cream/30 underline-offset-2 hover:decoration-cream">
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-cream underline decoration-cream/30 underline-offset-2 hover:decoration-cream"
+            >
               Source on GitHub
             </a>
           </p>

@@ -84,7 +84,16 @@ function distance(state: TradeState, side: Side, override?: Partial<TradeState>)
 function asInput(state: TradeState, side: Side, points: number): string {
   if (!(points > 0)) return ''
   const c = contractOf(state.contractId)
-  return str(fromPoints({ mode: state.mode, points, contract: c, entry: entryNumber(state, c), direction: state.direction, side }))
+  return str(
+    fromPoints({
+      mode: state.mode,
+      points,
+      contract: c,
+      entry: entryNumber(state, c),
+      direction: state.direction,
+      side,
+    }),
+  )
 }
 
 function reapplyPreset(state: TradeState): TradeState {
@@ -219,8 +228,22 @@ export function deriveModel(state: TradeState): TradeModel {
   const nRaw = parse(state.contracts)
   const n = Number.isFinite(nRaw) && nRaw > 0 ? Math.min(Math.floor(nRaw), 1_000_000) : 0
   const fee = state.fees[contract.size] ?? DEFAULT_FEES[contract.size]
-  const target = toDistance({ mode: state.mode, value: parse(state.target), contract, entry, direction: state.direction, side: 'target' })
-  const stop = toDistance({ mode: state.mode, value: parse(state.stop), contract, entry, direction: state.direction, side: 'stop' })
+  const target = toDistance({
+    mode: state.mode,
+    value: parse(state.target),
+    contract,
+    entry,
+    direction: state.direction,
+    side: 'target',
+  })
+  const stop = toDistance({
+    mode: state.mode,
+    value: parse(state.stop),
+    contract,
+    entry,
+    direction: state.direction,
+    side: 'stop',
+  })
   const accRaw = parse(state.account)
   const account = Number.isFinite(accRaw) && accRaw > 0 ? accRaw : null
   const rRaw = parse(state.riskPct)
@@ -240,13 +263,28 @@ export function deriveModel(state: TradeState): TradeModel {
     winRate,
   })
   return {
-    contract, family, entry, entrySnapped, n, fee, target, stop, account, riskPct, winRate, result,
+    contract,
+    family,
+    entry,
+    entrySnapped,
+    n,
+    fee,
+    target,
+    stop,
+    account,
+    riskPct,
+    winRate,
+    result,
     equivalents: sizeEquivalents(contract, n, family),
   }
 }
 
 export function useTrade() {
-  const [state, dispatch] = useReducer(reducer, typeof window === 'undefined' ? '' : window.location.search, initialState)
+  const [state, dispatch] = useReducer(
+    reducer,
+    typeof window === 'undefined' ? '' : window.location.search,
+    initialState,
+  )
   const model = useMemo(() => deriveModel(state), [state])
 
   // Sync the setup to the URL (debounced, replaceState so Back isn't flooded).
